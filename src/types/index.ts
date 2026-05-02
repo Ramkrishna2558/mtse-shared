@@ -65,6 +65,39 @@ export interface TenantDto {
   createdAt: string;
 }
 
+// ---- Config ----
+
+export interface StoreConfigDto {
+  tenantId: string;
+  brand: {
+    name: string;
+    logo?: string;
+    tagline?: string;
+  };
+  theme: {
+    primaryColor: string;
+    secondaryColor: string;
+    backgroundColor: string;
+    surfaceColor: string;
+    textColor: string;
+    accentColor: string;
+    borderRadius: string;
+    fontFamily: string;
+  };
+  navigation: {
+    label: string;
+    path: string;
+    icon?: string;
+  }[];
+  features: {
+    showWishlist: boolean;
+    showReviews: boolean;
+    showStockCount: boolean;
+    layoutMode: 'grid' | 'list';
+    allowQuickView: boolean;
+  };
+}
+
 // ---- Product ----
 
 export interface ProductDto {
@@ -79,6 +112,7 @@ export interface ProductDto {
   images?: string[];
   status: 'active' | 'draft' | 'archived';
   tenantId: string;
+  attributes: Record<string, any>; // Flexible metadata
   createdAt: string;
   updatedAt: string;
 }
@@ -91,8 +125,10 @@ export interface OrderDto {
   items: OrderItemDto[];
   total: number;
   currency: string;
-  status: 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled';
+  status: 'pending' | 'confirmed' | 'packing' | 'packed' | 'shipped' | 'delivered' | 'cancelled';
   shippingAddress?: AddressDto;
+  customerEmail?: string; // Added for mock server compatibility
+  phone?: string;         // Added for mobile number
   createdAt: string;
   updatedAt: string;
 }
@@ -106,12 +142,12 @@ export interface OrderItemDto {
 }
 
 export interface AddressDto {
-  line1: string;
-  line2?: string;
-  city: string;
-  state: string;
-  postalCode: string;
-  country: string;
+  flatNo: string;
+  floor?: string;
+  street: string;
+  pinCode: string;
+  city?: string;
+  state?: string;
 }
 
 // ---- Category ----

@@ -24,33 +24,53 @@ export interface RoleConfig {
 }
 
 // ---------------------------------------------------------------------------
-// Token Storage
+// Token Storage (Using Cookies)
 // ---------------------------------------------------------------------------
 
 const TOKEN_KEY = 'access_token';
 const REFRESH_KEY = 'refresh_token';
 const USER_KEY = 'auth_user';
 
+const CookieHelper = {
+  get(name: string): string | null {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop()?.split(';').shift() || null;
+    return null;
+  },
+  set(name: string, value: string, days = 7): void {
+    const expires = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = `${name}=${value}; expires=${expires}; path=/; SameSite=Lax`;
+  },
+  remove(name: string): void {
+    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+  }
+};
+
 export const tokenStorage = {
   getAccessToken(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
+    return typeof document !== 'undefined' ? CookieHelper.get(TOKEN_KEY) : null;
   },
 
   getRefreshToken(): string | null {
-    return localStorage.getItem(REFRESH_KEY);
+    return typeof document !== 'undefined' ? CookieHelper.get(REFRESH_KEY) : null;
   },
 
   setTokens(tokens: AuthTokens): void {
-    localStorage.setItem(TOKEN_KEY, tokens.accessToken);
-    if (tokens.refreshToken) {
-      localStorage.setItem(REFRESH_KEY, tokens.refreshToken);
+    if (typeof document !== 'undefined') {
+      CookieHelper.set(TOKEN_KEY, tokens.accessToken);
+      if (tokens.refreshToken) {
+        CookieHelper.set(REFRESH_KEY, tokens.refreshToken);
+      }
     }
   },
 
   clearTokens(): void {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(REFRESH_KEY);
-    localStorage.removeItem(USER_KEY);
+    if (typeof document !== 'undefined') {
+      CookieHelper.remove(TOKEN_KEY);
+      CookieHelper.remove(REFRESH_KEY);
+      localStorage.removeItem(USER_KEY);
+    }
   },
 
   getUser(): AuthUser | null {

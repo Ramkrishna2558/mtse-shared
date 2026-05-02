@@ -1,4 +1,5 @@
-import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios';
+import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
+import { tokenStorage } from '../auth';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -47,8 +48,8 @@ export function createApiClient(config: ApiConfig): AxiosInstance {
   });
 
   // ---- Request interceptor: attach JWT token ----
-  client.interceptors.request.use((req) => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
+  client.interceptors.request.use((req: InternalAxiosRequestConfig) => {
+    const token = tokenStorage.getAccessToken();
     if (token && req.headers) {
       req.headers.Authorization = `Bearer ${token}`;
     }
@@ -58,7 +59,7 @@ export function createApiClient(config: ApiConfig): AxiosInstance {
   // ---- Response interceptor: unwrap / handle errors ----
   client.interceptors.response.use(
     (res: AxiosResponse) => res,
-    (error) => {
+    (error: any) => {
       if (error.response?.status === 401) {
         // Token expired — downstream can listen for this event
         window.dispatchEvent(new CustomEvent('auth:unauthorized'));
