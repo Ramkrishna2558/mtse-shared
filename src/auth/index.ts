@@ -12,6 +12,8 @@ export interface AuthUser {
   email: string;
   roles: string[];
   tenantId?: string;
+  firstName?: string;
+  lastName?: string;
   [key: string]: unknown;
 }
 

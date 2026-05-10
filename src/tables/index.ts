@@ -7,7 +7,7 @@ import { type ReactNode } from 'react';
 export type ColumnFormat = 'text' | 'number' | 'currency' | 'date' | 'datetime' | 'boolean' | 'custom';
 
 export interface ColumnConfig<T = Record<string, unknown>> {
-  key: keyof T & string;
+  key: (keyof T & string) | (string & {});
   label: string;
   sortable?: boolean;
   filterable?: boolean;
