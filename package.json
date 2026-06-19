@@ -14,7 +14,8 @@
     "./routing": "./src/routing/index.ts",
     "./validation": "./src/validation/index.ts",
     "./types": "./src/types/index.ts",
-    "./constants": "./src/constants/index.ts"
+    "./constants": "./src/constants/index.ts",
+    "./storefront": "./src/storefront/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
